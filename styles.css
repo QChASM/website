@@ -11,7 +11,6 @@ nav a{color:#fff;text-decoration:none}
 nav .brand{font-weight:700}
 nav ul{display:flex;flex-wrap:wrap;gap:20px;list-style:none;font-size:.95rem}
 nav ul a:hover{text-decoration:underline}
-header{background:linear-gradient(135deg,var(--blue),var(--blue));color:#fff}
 header{background: #184674}
 header h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.15;max-width:18ch}
 header p{margin-top:12px;color:var(--sky)}
