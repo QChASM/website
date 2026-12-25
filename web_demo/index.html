@@ -36,13 +36,12 @@ where blue = pyridine stacks stronger by 1.25 kcal/mol and red = pyridine stacks
 <script src="../ChemDoodleWeb.js"></script>
 <script>
   /* This is a simple implementation of the model in DOI: XXX strictly for benzene in a 
-  fixed orientation parallel to Trp at z = 3.5 A using very simple javascript. I exploit 
+  fixed orientation parallel to Trp at z = 3.5 A using vanilla javascript. I exploit 
   the symmetry of benzene (and the fact that it is oriented with a CH along the x-axis
-  and only include field data for z = 3.5 A.
+  and only include Trp field data for z = 3.5 A.
 
   S. E. Wheeler, Dec 25, 2026.
   */
-
 const $ = id => document.getElementById(id);
 const out = $('out');
 
@@ -69,32 +68,26 @@ function valueToColorScale(value, max) {
 
 max = 1.25; // kcal/mol for color scale
 // Trp
-let TrpXYZ = '19\nTrp\nC     -2.55133    0.50683   -0.00000\nC     -1.18977    0.18580    0.00000\nC     -0.17141    1.18431   -0.00000\nC     -0.54772    2.53967   -0.00001\nC     -1.90130    2.86415   -0.00001\nC     -2.89238    1.85807   -0.00001\nH     -3.31643   -0.26606   -0.00001\nH      0.20882    3.32072   -0.00001\nH     -2.20573    3.90760   -0.00000\nC      1.09791    0.50702   -0.00000\nC      0.81816   -0.83917    0.00000\nH      1.49534   -1.68336    0.00001\nN     -0.55489   -1.03797   -0.00000\nC      2.45085    1.15162   -0.00001\nH      2.58927    1.78964   -0.88396\nH      2.58926    1.78967    0.88393\nH      3.24586    0.39729    0.00001\nH     -1.01284   -1.93268    0.00000\nH     -3.94134    2.14260   -0.00001';
-// x and y components of Trp electric field (wB7X-D/def2TZVP) 
-// from x, y = -5, to 5 in integeger steps (z = 3.5 A), with x as the outside index
+let XYZ = '19\nTrp\nC     -2.55133    0.50683   -0.00000\nC     -1.18977    0.18580    0.00000\nC     -0.17141    1.18431   -0.00000\nC     -0.54772    2.53967   -0.00001\nC     -1.90130    2.86415   -0.00001\nC     -2.89238    1.85807   -0.00001\nH     -3.31643   -0.26606   -0.00001\nH      0.20882    3.32072   -0.00001\nH     -2.20573    3.90760   -0.00000\nC      1.09791    0.50702   -0.00000\nC      0.81816   -0.83917    0.00000\nH      1.49534   -1.68336    0.00001\nN     -0.55489   -1.03797   -0.00000\nC      2.45085    1.15162   -0.00001\nH      2.58927    1.78964   -0.88396\nH      2.58926    1.78967    0.88393\nH      3.24586    0.39729    0.00001\nH     -1.01284   -1.93268    0.00000\nH     -3.94134    2.14260   -0.00001';
+// x and y components of the electric field (wB7X-D/def2TZVP) 
+// from x, y = -5, to 5 in integeger steps (z = 3.5 A)
 const Fx = [[-0.092, -0.097, -0.072, 0.002, 0.135, 0.299, 0.424, 0.45, 0.378, 0.262, 0.158], [-0.098, -0.105, -0.073, 0.031, 0.212, 0.423, 0.576, 0.603, 0.505, 0.339, 0.189], [-0.084, -0.09, -0.049, 0.068, 0.238, 0.39, 0.473, 0.498, 0.448, 0.31, 0.167], [-0.042, -0.033, 0.02, 0.132, 0.225, 0.226, 0.186, 0.175, 0.17, 0.122, 0.065], [0.015, 0.044, 0.101, 0.171, 0.176, 0.075, -0.05, -0.153, -0.194, -0.153, -0.087], [0.059, 0.085, 0.103, 0.088, 0.035, -0.087, -0.29, -0.46, -0.479, -0.352, -0.201], [0.075, 0.077, 0.033, -0.073, -0.207, -0.354, -0.53, -0.631, -0.559, -0.382, -0.219], [0.075, 0.059, -0.017, -0.179, -0.381, -0.519, -0.566, -0.549, -0.434, -0.285, -0.169], [0.072, 0.055, -0.012, -0.15, -0.316, -0.403, -0.36, -0.263, -0.199, -0.149, -0.103], [0.066, 0.055, 0.012, -0.072, -0.172, -0.225, -0.183, -0.094, -0.06, -0.06, -0.055], [0.058, 0.053, 0.029, -0.014, -0.067, -0.102, -0.093, -0.054, -0.031, -0.03, -0.031]];
 const Fy = [[-0.008, 0.041, 0.12, 0.218, 0.297, 0.294, 0.179, 0.019, -0.093, -0.131, -0.119], [-0.023, 0.047, 0.176, 0.344, 0.484, 0.478, 0.271, -0.018, -0.222, -0.278, -0.226], [-0.041, 0.055, 0.247, 0.498, 0.684, 0.648, 0.349, -0.043, -0.354, -0.45, -0.351], [-0.052, 0.072, 0.329, 0.64, 0.798, 0.691, 0.359, -0.034, -0.415, -0.564, -0.439], [-0.044, 0.107, 0.411, 0.731, 0.789, 0.602, 0.286, -0.07, -0.424, -0.562, -0.434], [-0.02, 0.144, 0.452, 0.742, 0.72, 0.449, 0.117, -0.176, -0.391, -0.444, -0.335], [-0.0, 0.15, 0.415, 0.661, 0.62, 0.272, -0.084, -0.245, -0.281, -0.265, -0.199], [0.006, 0.12, 0.312, 0.491, 0.452, 0.141, -0.175, -0.215, -0.123, -0.098, -0.084], [0.005, 0.08, 0.197, 0.302, 0.282, 0.093, -0.132, -0.136, -0.02, -0.004, -0.018], [0.004, 0.049, 0.113, 0.168, 0.167, 0.083, -0.035, -0.056, -0.0, 0.015, 0.004], [0.004, 0.031, 0.065, 0.094, 0.1, 0.071, 0.021, -0.002, 0.006, 0.012, 0.008]];
 
 // Guanine
-//let TrpXYZ = '16\nGuanine\nC        0.5295830       -0.8428380       -0.0000310\nC       -1.6613130       -0.5670830       -0.0000110\nC       -0.2165150        1.4612270        0.0000100\nC        0.8494720        0.5016930       -0.0000480\nC        2.7006470       -0.5215120       -0.0000290\nH        3.7498160       -0.7731110        0.0001070\nN        2.2138050        0.6796750       -0.0001010\nN        1.7252910       -1.4909880        0.0000490\nN       -1.4694660        0.7826360        0.0000520\nN       -0.6879690       -1.4322460       -0.0000190\nH        1.8505030       -2.4869810        0.0001890\nN       -2.9422290       -1.0087820        0.0004910\nO       -0.2008810        2.6677710        0.0000270\nH       -3.7281490       -0.3905040       -0.0023190\nH       -3.0915240       -1.9992830       -0.0011790\nH       -2.2608630        1.4067300        0.0003420';
+//let XYZ = '16\nGuanine\nC        0.5295830       -0.8428380       -0.0000310\nC       -1.6613130       -0.5670830       -0.0000110\nC       -0.2165150        1.4612270        0.0000100\nC        0.8494720        0.5016930       -0.0000480\nC        2.7006470       -0.5215120       -0.0000290\nH        3.7498160       -0.7731110        0.0001070\nN        2.2138050        0.6796750       -0.0001010\nN        1.7252910       -1.4909880        0.0000490\nN       -1.4694660        0.7826360        0.0000520\nN       -0.6879690       -1.4322460       -0.0000190\nH        1.8505030       -2.4869810        0.0001890\nN       -2.9422290       -1.0087820        0.0004910\nO       -0.2008810        2.6677710        0.0000270\nH       -3.7281490       -0.3905040       -0.0023190\nH       -3.0915240       -1.9992830       -0.0011790\nH       -2.2608630        1.4067300        0.0003420';
 //const Fx = [[0.005, 0.014, 0.041, 0.092, 0.111, 0.064, 0.031, 0.067, 0.146, 0.213, 0.239], [0.097, 0.159, 0.248, 0.355, 0.409, 0.364, 0.314, 0.328, 0.383, 0.413, 0.388], [0.172, 0.293, 0.426, 0.508, 0.523, 0.549, 0.603, 0.654, 0.684, 0.646, 0.54], [0.161, 0.293, 0.438, 0.509, 0.516, 0.605, 0.753, 0.867, 0.897, 0.794, 0.615], [0.043, 0.095, 0.179, 0.284, 0.421, 0.586, 0.727, 0.836, 0.844, 0.715, 0.534], [-0.099, -0.155, -0.167, -0.055, 0.204, 0.493, 0.658, 0.664, 0.557, 0.422, 0.309], [-0.147, -0.239, -0.281, -0.181, 0.044, 0.303, 0.467, 0.409, 0.219, 0.092, 0.053], [-0.077, -0.136, -0.183, -0.169, -0.067, 0.067, 0.137, 0.065, -0.08, -0.155, -0.14], [0.034, 0.021, -0.029, -0.114, -0.173, -0.213, -0.262, -0.308, -0.337, -0.32, -0.259], [0.115, 0.126, 0.086, -0.026, -0.181, -0.346, -0.473, -0.511, -0.474, -0.4, -0.314], [0.147, 0.165, 0.142, 0.056, -0.09, -0.271, -0.422, -0.486, -0.463, -0.395, -0.315]];
 //const Fy = [[-0.173, -0.17, -0.127, -0.08, -0.055, 0.043, 0.233, 0.387, 0.424, 0.36, 0.253], [-0.147, -0.127, -0.052, -0.002, -0.066, -0.026, 0.217, 0.442, 0.493, 0.388, 0.234], [-0.068, -0.02, 0.062, 0.074, -0.062, -0.045, 0.226, 0.485, 0.522, 0.351, 0.149], [0.04, 0.129, 0.182, 0.091, -0.049, 0.059, 0.329, 0.549, 0.503, 0.23, -0.008], [0.117, 0.247, 0.297, 0.154, 0.035, 0.203, 0.469, 0.639, 0.454, 0.058, -0.197], [0.104, 0.255, 0.361, 0.315, 0.277, 0.404, 0.573, 0.65, 0.356, -0.094, -0.339], [0.025, 0.182, 0.388, 0.509, 0.573, 0.657, 0.646, 0.527, 0.194, -0.194, -0.393], [-0.049, 0.108, 0.388, 0.634, 0.772, 0.843, 0.683, 0.369, 0.032, -0.243, -0.378], [-0.076, 0.065, 0.334, 0.621, 0.822, 0.88, 0.658, 0.279, -0.037, -0.232, -0.32], [-0.064, 0.048, 0.253, 0.501, 0.709, 0.77, 0.59, 0.269, -0.004, -0.166, -0.239], [-0.036, 0.046, 0.187, 0.367, 0.534, 0.597, 0.489, 0.267, 0.056, -0.082, -0.154]];
 
 // Benzene at origin
 let benzeneXYZ = '12\nbenzene\nC     -1.38719    0.00000    3.50000\nC     -0.69359   -1.20134    3.50000\nC      0.69359   -1.20134    3.50000\nC      1.38719   -0.00000    3.50000\nC      0.69359    1.20134    3.50000\nC     -0.69359    1.20134    3.50000\nH     -2.47002    0.00000    3.50000\nH     -1.23501   -2.13910    3.50000\nH      1.23501   -2.13910    3.50000\nH      2.47002   -0.00000    3.50000\nH      1.23501    2.13910    3.50000\nH     -1.23501    2.13910    3.50000';
 
-// values for CH->N and CC->CN dipoles
-const much = 2.0; 
-const mucc = 0.3;
-const angle = 46.9; // Angle between CC bond and dipole on adjacent atom (degrees)
+// values for CH->N and CC->CN dipoles from benzene->pyridine DMA
+const muCH = 1.5; // radial dipole on CH being replaced
+const muCC = 0.3; // dipole on adjacent carbon
+const angle = 46.9; // angle between CC bond and dipole on adjacent atom (degrees)
 
-// Trig factors for regular hexagon for radial vectors
-const s3 = Math.sqrt(3)/2
-const xfac = [1, 0.5, -0.5, -1, -0.5, 0.5];
-const yfac = [0, s3, s3, 0, -s3, -s3];
-
-// trig factors for local dipoles on neighboring atoms
-
+// Bilinear interpolator
 // Because Field is evaluted on integer increments of x and y just shift by 5 to convert 
 // to array indices
 function interpolateF(F, x, y) {
@@ -118,89 +111,89 @@ function interpolateF(F, x, y) {
   const q01 = F[x0][y1]; 
   const q11 = F[x1][y1]; 
 
-  // 5. Interpolate along x for both y levels, then interpolate along y
+  // Interpolate along x for both y values, then interpolate along y
   const r0 = q00 + (q10 - q00) * tx;
   const r1 = q01 + (q11 - q01) * tx;
 
   return r0 + (r1 - r0) * ty;
 }
 
+// color benzene atoms based on the predicted impact of replacing that CH with nitrogen
+// Trig factors for regular hexagon for radial vectors
+const s3 = Math.sqrt(3)/2
+const xfac = [1, 0.5, -0.5, -1, -0.5, 0.5];
+const yfac = [0, s3, s3, 0, -s3, -s3];
+
+// trig factors for local dipoles on neighboring atoms
+const xfacn = []; const yfacn = []; const xfacp = []; const yfacp = [];
+const toRadians = Math.PI/180;
+for (let i = 0; i < 6; i++) {
+  const betan = (angle + 60*(i - 1))*toRadians; // angle of dipole on next atom relative to x-axis
+  const betap = (60*(i + 1) - angle)*toRadians; // angle of dipole on previous atom relative to x-axis
+  xfacn.push(Math.cos(betan));
+  yfacn.push(Math.sin(betan));
+  xfacp.push(Math.cos(betap));
+  yfacp.push(Math.sin(betap));
+} 
+function colorAtoms(mol) {
+    // interpolate field at each atom position
+    const Fieldx = []; const Fieldy = [];
+    moving.atoms.forEach(atom => {
+      Fieldx.push(interpolateF(Fx, atom.x, atom.y));
+      Fieldy.push(interpolateF(Fy, atom.x, atom.y));
+    });
+    for (let i = 0; i < 6; i++) {
+      const a = moving.atoms[i];
+      // CH->N contribution
+      let E = -muCH*(xfac[i]*Fieldx[i] + yfac[i]*Fieldy[i]);
+      
+      // neighbor contributions
+      if (i == 0) idxn = 5; else idxn = i-1; // index of next atom in ring
+      if (i == 5) idxp = 0; else idxp = i+1; // index of previous atom in ring
+      const an = moving.atoms[idxn];
+      const ap = moving.atoms[idxp];
+      E -= muCC*(xfacn[i]*Fieldx[idxn] + yfacn[i]*Fieldy[idxn]);
+      E -= muCC*(xfacp[i]*Fieldx[idxp] + yfacp[i]*Fieldy[idxp]);
+      let style = viewer.styles.copy();
+      style.atoms_useJMOLColors = false;
+      style.atoms_color = valueToColorScale(E, max);
+      a.styles = style;
+    }
+}
 // Load molecules and set up viewer
-let fixed = ChemDoodle.readXYZ(TrpXYZ, 1);
+let fixed = ChemDoodle.readXYZ(XYZ, 1);
 let moving = ChemDoodle.readXYZ(benzeneXYZ, 1);
 const size = $('view').clientWidth;
 const viewer = new ChemDoodle.ViewerCanvas3D('mol', size, size);
 viewer.styles.set3DRepresentation('Stick');
+//viewer.styles.bonds_cylinderDiameter_3D = 0.5;
 viewer.styles.backgroundColor = 'black';
 viewer.loadContent([fixed, moving]);
 
-// Initial color assignment based on electric field
-for (let i = 0; i < 6; i++) {
-    const a = moving.atoms[i];
-    // CH->N contribution
-    E = -much*(xfac[i]*interpolateF(Fx, a.x, a.y) + yfac[i]*interpolateF(Fy, a.x, a.y));
-    // Get neighbor contributions
-    if (i == 0) idxn = 5; else idxn = i-1; // index of next atom in ring
-    if (i == 5) idxp = 0; else idxp = i+1; // index of previous atom in ring
-    an = moving.atoms[idxn];
-    ap = moving.atoms[idxp];
-    betan = (angle + 60*(i - 1))*Math.PI/180; // angle of dipole on next atom relative to x-axis
-    betap = (60*(i + 1) - angle)*Math.PI/180; // angle of dipole on previous atom relative to x-axis
-    E += -mucc*(Math.cos(betan)*interpolateF(Fx, an.x, an.y)); 
-    E += -mucc*(Math.sin(betan)*interpolateF(Fy, an.x, an.y)); 
-    E += -mucc*(Math.cos(betap)*interpolateF(Fx, ap.x, ap.y));
-    E += -mucc*(Math.sin(betap)*interpolateF(Fy, ap.x, ap.y));
-    let style = viewer.styles.copy();
-    style.atoms_useJMOLColors = false;
-    style.atoms_color = valueToColorScale(E, max);
-    a.styles = style;
-  }
+// Initial color assignment
+colorAtoms(moving);
 
 let isDraggingSecond = false;
 let lastPoint = null;
 
 // Only check for hits on the second molecule (index 1)
 viewer.mousedown = function(e) {
-  if (this.molecules[1]) {
-    lastPoint = e.p;
-    isDraggingSecond = true;
-  }
+  lastPoint = e.p;
+  isDraggingSecond = true;
 };
 
-// Translate only this.molecules[1]
+// Translate moving ring based on mouse drag, and update colors at new position
 viewer.drag = function(e) {
   if (isDraggingSecond && lastPoint) {
     let dx = e.p.x - lastPoint.x;
     let dy = e.p.y - lastPoint.y;
-
-    for (let i = 0; i < moving.atoms.length; i++) {
-      moving.atoms[i].x += dx/45;
-      moving.atoms[i].y -= dy/45;
-    }
-    
-    for (let i = 0; i < 6; i++) {
-      const a = moving.atoms[i];
-      // CH->N contribution
-      E = -much*(xfac[i]*interpolateF(Fx, a.x, a.y) + yfac[i]*interpolateF(Fy, a.x, a.y));
-      // Get neighbor contributions
-      if (i == 0) idxn = 5; else idxn = i-1; // index of next atom in ring
-      if (i == 5) idxp = 0; else idxp = i+1; // index of previous atom in ring
-      an = moving.atoms[idxn];
-      ap = moving.atoms[idxp];
-      betan = (angle + 60*(i - 1))*Math.PI/180; // angle of dipole on next atom relative to x-axis
-      betap = (60*(i + 1) - angle)*Math.PI/180; // angle of dipole on previous atom relative to x-axis
-      E += -mucc*(Math.cos(betan)*interpolateF(Fx, an.x, an.y)); 
-      E += -mucc*(Math.sin(betan)*interpolateF(Fy, an.x, an.y)); 
-      E += -mucc*(Math.cos(betap)*interpolateF(Fx, ap.x, ap.y));
-      E += -mucc*(Math.sin(betap)*interpolateF(Fy, ap.x, ap.y));
-      let style = viewer.styles.copy();
-      style.atoms_useJMOLColors = false;
-      style.atoms_color = valueToColorScale(E, max);
-      a.styles = style;
-    }
-
+    moving.atoms.forEach(atom => {
+      atom.x += dx/50;
+      atom.y -= dy/50;
+    });
+    colorAtoms(moving);
     lastPoint = e.p;
-    moving.check();
+    //moving.check();
     this.repaint();
   }
 };
