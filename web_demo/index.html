@@ -10,6 +10,12 @@
 @media (prefers-color-scheme:dark){:root{--bg:#121317;--card:#1d1f25;--text:#eceef2;--line:#363a44;--a:#6ea0ff;--b:#fb923c}}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bar{height:16px;margin-top:10px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(to right,#0000ff,#ffffff,#ff0000)}
+.scale{display:flex;justify-content:space-between;font-size:.85rem;margin-top:4px}
+.unit{text-align:center;font-size:.85rem}
+.note{margin:6px 0 0;font-size:.85rem;opacity:.75}
+.row{margin-top:18px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
 </style>
 </head>
 <body>
@@ -26,10 +32,13 @@ h1{margin:0 0 12px;font-size:1.4rem}
 <main>
   <h1>Benzene-Trp dimer</h1>
   <div id="view"><canvas id="mol"></canvas></div>
+  <div id="bar" role="img" aria-label="Color scale from blue through white to red"></div>
+  <div class="scale"><span id="lo"></span><span>0</span><span id="hi"></span></div>
+  <div class="unit">Relative Interaction Energy (kcal/mol)</div>
 <p class="note">Drag image to move benzene relative to a fixed Trp side chain. 
 The benzene atom colors show the predicted impact (from the model in DOI: XXX) of replacing that CH with nitrogen on the stacking interaction energy 
-(i.e. the interaction energy for pyridine--Trp <em>relative</em> to the corresponding benzene--Trp dimer), 
-where blue = pyridine stacks stronger by 1.25 kcal/mol and red = pyridine stacks weaker by 1.25 kcal/mol (molecular visualization uses ChemDoodle Web Components).</p>
+(i.e. the interaction energy for pyridine--Trp relative to the corresponding benzene--Trp dimer), 
+where blue (red) means pyridine stacks more strongly (weakly) (molecular visualization uses ChemDoodle Web Components).</p>
 </main>
 
 <link rel="stylesheet" href="../ChemDoodleWeb.css">
@@ -44,6 +53,10 @@ where blue = pyridine stacks stronger by 1.25 kcal/mol and red = pyridine stacks
   */
 const $ = id => document.getElementById(id);
 const out = $('out');
+
+const max = 1.25; // kcal/mol for color scale
+$('lo').textContent = '−' + max;
+$('hi').textContent = '+' + max;
 
 // Blue->White->Red color scale
 function valueToColorScale(value, max) {
@@ -66,7 +79,6 @@ function valueToColorScale(value, max) {
     .join('');
 }
 
-max = 1.25; // kcal/mol for color scale
 // Trp
 let XYZ = '19\nTrp\nC     -2.55133    0.50683   -0.00000\nC     -1.18977    0.18580    0.00000\nC     -0.17141    1.18431   -0.00000\nC     -0.54772    2.53967   -0.00001\nC     -1.90130    2.86415   -0.00001\nC     -2.89238    1.85807   -0.00001\nH     -3.31643   -0.26606   -0.00001\nH      0.20882    3.32072   -0.00001\nH     -2.20573    3.90760   -0.00000\nC      1.09791    0.50702   -0.00000\nC      0.81816   -0.83917    0.00000\nH      1.49534   -1.68336    0.00001\nN     -0.55489   -1.03797   -0.00000\nC      2.45085    1.15162   -0.00001\nH      2.58927    1.78964   -0.88396\nH      2.58926    1.78967    0.88393\nH      3.24586    0.39729    0.00001\nH     -1.01284   -1.93268    0.00000\nH     -3.94134    2.14260   -0.00001';
 // x and y components of the electric field (wB7X-D/def2TZVP) 
